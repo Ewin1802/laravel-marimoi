@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Database\Eloquent\Builder::macro('netTax', function () {
             /** @var \Illuminate\Database\Eloquent\Builder $this */
             return (int) (clone $this)->sum('tax')
-                - \App\Models\TaxWithholding::sumForOrders($this);
+                - \App\Models\TaxWithholding::taxOffsetForOrders($this);
         });
 
         // Semua ->links() otomatis memakai tampilan pagination Marimoi

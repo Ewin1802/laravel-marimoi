@@ -110,10 +110,10 @@ class TaxWithholdingController extends Controller
 
     private function assertWithinTax(Order $order, int $amount): void
     {
-        if ($amount > (int) $order->tax) {
+        if ($amount > (int) $order->total) {
             throw ValidationException::withMessages([
-                'amount' => 'Nominal tidak boleh melebihi pajak pada order ini (Rp '
-                    . number_format($order->tax, 0, ',', '.') . ').',
+                'amount' => 'Nominal tidak boleh melebihi total bill order ini (Rp '
+                    . number_format($order->total, 0, ',', '.') . ').',
             ]);
         }
     }

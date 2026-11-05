@@ -47,6 +47,19 @@ class TaxWithholding extends Model
     }
 
     /**
+     * Bagian dari pajak order yang sudah ditanggung instansi: per order
+     * dibatasi sebesar orders.tax, sehingga kewajiban pajak cafe tidak
+     * pernah minus (mis. order yang pajaknya tercatat 0).
+     */
+    public static function taxOffsetForOrders(Builder $orders): int
+    {
+        return (int) static::query()
+            ->join('orders', 'orders.id', '=', 'tax_withholdings.order_id')
+            ->whereIn('tax_withholdings.order_id', (clone $orders)->select('orders.id'))
+            ->sum(DB::raw('LEAST(tax_withholdings.amount, orders.tax)'));
+    }
+
+    /**
      * Total per tanggal transaksi: [ 'YYYY-MM-DD' => rupiah ].
      * $dateSql = ekspresi SQL tanggal pada tabel orders.
      */
@@ -67,7 +80,7 @@ class TaxWithholding extends Model
     {
         $q = static::query()
             ->join('orders', 'orders.id', '=', 'tax_withholdings.order_id')
-            ->selectRaw('SUBSTR(orders.transaction_time, 1, 7) as period, SUM(tax_withholdings.amount) as total')
+            ->selectRaw('SUBSTR(orders.transaction_time, 1, 7) as period, SUM(LEAST(tax_withholdings.amount, orders.tax)) as total')
             ->groupBy('period');
 
         if ($year) {

@@ -8,7 +8,8 @@
         <div class="tp-info">
             <div><span>Order</span><span>INV{{ str_pad($order->id, 6, '0', STR_PAD_LEFT) }} · {{ \Carbon\Carbon::parse($order->transaction_time)->format('d M Y H:i') }}</span></div>
             <div><span>Total bill</span><span>Rp {{ number_format($order->total, 0, ',', '.') }}</span></div>
-            <div class="total"><span>Pajak pada order (maks.)</span><span>Rp {{ number_format($order->tax, 0, ',', '.') }}</span></div>
+            <div><span>Pajak tercatat pada order</span><span>Rp {{ number_format($order->tax, 0, ',', '.') }}</span></div>
+            <div class="total"><span>Uang diterima cafe setelah dikurangi</span><span id="netReceived">Rp {{ number_format($order->total - old('amount', $item->amount ?? 0), 0, ',', '.') }}</span></div>
         </div>
         @error('order_id') <span class="err">{{ $message }}</span> @enderror
 
