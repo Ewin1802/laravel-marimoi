@@ -178,6 +178,7 @@ class OrderController extends Controller
         */
 
         $orders = (clone $query)
+            ->with('withholding:id,order_id,amount')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -206,8 +207,8 @@ class OrderController extends Controller
         // diskon) ikut tercatat sebagai pemasukan.
         // ================================================================
 
-        $totalRevenue = (clone $query)->sum('total');
-        $totalTax = (clone $query)->sum('tax');
+        $totalRevenue = (clone $query)->netTotal();
+        $totalTax = (clone $query)->netTax();
 
         $summary = [
 
@@ -231,14 +232,14 @@ class OrderController extends Controller
                     'LOWER(payment_method) = ?',
                     ['cash']
                 )
-                ->sum('total'),
+                ->netTotal(),
 
             'total_transfer' => (clone $query)
                 ->whereRaw(
                     'LOWER(payment_method) = ?',
                     ['transfer']
                 )
-                ->sum('total'),
+                ->netTotal(),
 
             'total_order' => (clone $query)
                 ->count(),
@@ -327,6 +328,16 @@ class OrderController extends Controller
             ->orderBy('trx_date')
             ->get();
 
+        // Kurangi pajak yang dipungut instansi agar grafik = uang diterima
+        $withheldDaily = \App\Models\TaxWithholding::dailyForOrders(
+            $query,
+            "STR_TO_DATE(orders.transaction_time, '%Y-%m-%dT%H:%i:%s')"
+        );
+        $chartData->transform(function ($row) use ($withheldDaily) {
+            $row->total = (int) $row->total - ($withheldDaily[$row->trx_date] ?? 0);
+            return $row;
+        });
+
 
         /*
         |--------------------------------------------------------------------------
@@ -393,9 +404,9 @@ class OrderController extends Controller
             }
         }
 
-        $totalRevenue = (clone $query)->sum('total');
+        $totalRevenue = (clone $query)->netTotal();
         $totalDiscount = (clone $query)->sum('discount_amount');
-        $totalTax = (clone $query)->sum('tax');
+        $totalTax = (clone $query)->netTax();
         $totalServiceCharge = (clone $query)->sum('service_charge');
         $totalSubtotal = (clone $query)->sum('sub_total');
 

@@ -23,6 +23,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Total tagihan dikurangi pajak yang dipungut & disetor langsung
+        // oleh instansi = uang yang benar-benar diterima cafe.
+        \Illuminate\Database\Eloquent\Builder::macro('netTotal', function () {
+            /** @var \Illuminate\Database\Eloquent\Builder $this */
+            return (int) (clone $this)->sum('total')
+                - \App\Models\TaxWithholding::sumForOrders($this);
+        });
+
+        // Pajak yang masih menjadi kewajiban cafe untuk disetor.
+        \Illuminate\Database\Eloquent\Builder::macro('netTax', function () {
+            /** @var \Illuminate\Database\Eloquent\Builder $this */
+            return (int) (clone $this)->sum('tax')
+                - \App\Models\TaxWithholding::sumForOrders($this);
+        });
+
         // Semua ->links() otomatis memakai tampilan pagination Marimoi
         // (bahasa Indonesia, tanpa Tailwind).
         Paginator::defaultView('vendor.pagination.marimoi');

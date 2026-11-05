@@ -557,6 +557,12 @@
 
                                     </strong>
 
+                                    @if ($order->withholding)
+                                        <small style="display:block;color:#8a7b70">
+                                            Diterima Rp {{ number_format($order->total - $order->withholding->amount, 0, ',', '.') }}
+                                        </small>
+                                    @endif
+
                                 </td>
 
 
@@ -568,6 +574,12 @@
                                         <i data-lucide="eye"></i>
 
                                     </button>
+
+                                    <a href="{{ $order->withholding ? route('tax-withholdings.edit', $order->withholding->id) : route('tax-withholdings.create', ['order_id' => $order->id]) }}"
+                                        class="btn-icon" title="Pajak dipungut instansi"
+                                        style="margin-left:6px; text-decoration:none;{{ $order->withholding ? 'color:#1a7f4b;' : '' }}">
+                                        <i data-lucide="file-check"></i>
+                                    </a>
 
                                     <a href="{{ route('orders.edit', $order->id) }}" class="btn-icon"
                                         title="Edit transaksi" style="margin-left:6px; text-decoration:none;">

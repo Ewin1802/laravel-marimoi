@@ -49,7 +49,7 @@ class DashboardController extends Controller
         $todayRevenue = Order::whereRaw("
             DATE($transactionDate) = CURDATE()
         ")
-            ->sum('total');
+            ->netTotal();
 
 
         $todayOrders = Order::whereRaw("
@@ -65,7 +65,7 @@ class DashboardController extends Controller
                 'LOWER(payment_method) = ?',
                 ['cash']
             )
-            ->sum('total');
+            ->netTotal();
 
 
         $todayTransfer = Order::whereRaw("
@@ -75,7 +75,7 @@ class DashboardController extends Controller
                 'LOWER(payment_method) = ?',
                 ['transfer']
             )
-            ->sum('total');
+            ->netTotal();
 
 
         /*
@@ -87,7 +87,7 @@ class DashboardController extends Controller
         $todayTax = Order::whereRaw("
             DATE($transactionDate) = CURDATE()
         ")
-            ->sum('tax');
+            ->netTax();
 
 
         /*
@@ -132,7 +132,7 @@ class DashboardController extends Controller
             AND
             MONTH($transactionDate) = MONTH(CURDATE())
         ")
-            ->sum('total');
+            ->netTotal();
 
 
         $monthOrders = Order::whereRaw("
@@ -152,7 +152,7 @@ class DashboardController extends Controller
                 'LOWER(payment_method) = ?',
                 ['cash']
             )
-            ->sum('total');
+            ->netTotal();
 
 
         $monthTransfer = Order::whereRaw("
@@ -164,7 +164,7 @@ class DashboardController extends Controller
                 'LOWER(payment_method) = ?',
                 ['transfer']
             )
-            ->sum('total');
+            ->netTotal();
 
 
         /*
@@ -178,7 +178,7 @@ class DashboardController extends Controller
             AND
             MONTH($transactionDate) = MONTH(CURDATE())
         ")
-            ->sum('tax');
+            ->netTax();
 
 
         // Pajak bulan ini yang sudah disetor (catatan di Setor Pajak)
@@ -385,6 +385,17 @@ class DashboardController extends Controller
             ->groupBy('trx_date')
             ->orderBy('trx_date')
             ->get();
+
+        $withheldDaily = \App\Models\TaxWithholding::dailyForOrders(
+            Order::whereRaw("DATE($transactionDate) >= ?", [
+                Carbon::now()->subDays(29)->toDateString()
+            ]),
+            $transactionDate
+        );
+        $chart->transform(function ($row) use ($withheldDaily) {
+            $row->total = (int) $row->total - ($withheldDaily[$row->trx_date] ?? 0);
+            return $row;
+        });
 
 
         $chartLabels = $chart
@@ -673,7 +684,7 @@ class DashboardController extends Controller
                 ->subDays(6)
                 ->toDateString()
         ])
-            ->sum('total');
+            ->netTotal();
 
 
         /*
@@ -689,7 +700,7 @@ class DashboardController extends Controller
                 ->subDays(6)
                 ->toDateString()
         ])
-            ->sum('tax');
+            ->netTax();
 
 
         /*
@@ -736,7 +747,7 @@ class DashboardController extends Controller
                 ->subDays(29)
                 ->toDateString()
         ])
-            ->sum('total');
+            ->netTotal();
 
 
         /*
@@ -752,7 +763,7 @@ class DashboardController extends Controller
                 ->subDays(29)
                 ->toDateString()
         ])
-            ->sum('tax');
+            ->netTax();
 
 
         /*

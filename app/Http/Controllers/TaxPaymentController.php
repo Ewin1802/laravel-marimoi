@@ -31,17 +31,26 @@ class TaxPaymentController extends Controller
             $query->whereRaw('SUBSTR(transaction_time, 1, 4) = ?', [$year]);
         }
 
-        return $query->pluck('total', 'period')
+        $collected = $query->pluck('total', 'period')
             ->map(fn($v) => (int) $v)
             ->all();
+
+        // Kurangi pajak yang sudah dipungut & disetor langsung oleh instansi
+        foreach (\App\Models\TaxWithholding::monthlyByTransaction($year) as $period => $amt) {
+            if (isset($collected[$period])) {
+                $collected[$period] = max(0, $collected[$period] - $amt);
+            }
+        }
+
+        return $collected;
     }
 
     private function collectedFor(string $period): int
     {
-        return (int) Order::whereRaw(
+        return Order::whereRaw(
             'SUBSTR(transaction_time, 1, 7) = ?',
             [$period]
-        )->sum('tax');
+        )->netTax();
     }
 
     private function paidFor(string $period, ?int $exceptId = null): int
