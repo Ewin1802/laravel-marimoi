@@ -34,8 +34,11 @@ class TaxWithholdingController extends Controller
             ->withQueryString();
 
         $total = (int) TaxWithholding::sum('amount');
+        $count = TaxWithholding::count();
+        $billTotal = (int) TaxWithholding::join('orders', 'orders.id', '=', 'tax_withholdings.order_id')
+            ->sum('orders.total');
 
-        return view('pages.tax-withholdings.index', compact('items', 'total', 'q'));
+        return view('pages.tax-withholdings.index', compact('items', 'total', 'q', 'count', 'billTotal'));
     }
 
     public function create(Request $request)

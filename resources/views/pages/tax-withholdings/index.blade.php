@@ -4,64 +4,145 @@
 
 @push('css')
     <link rel="stylesheet" href="{{ asset('css/tax-payments.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/tax-withholdings.css') }}">
 @endpush
 
 @section('content')
+    @php $rp = fn($n) => 'Rp ' . number_format($n, 0, ',', '.'); @endphp
+
     <div class="page-header">
         <div>
             <h2>Pajak Dipungut Instansi</h2>
-            <p>Arsip pajak yang disetor langsung oleh dinas ke RKUD, lengkap dengan bukti. Catat dari daftar Transaksi.</p>
+            <p>Arsip pajak yang diambil dan disetor langsung oleh dinas ke RKUD, lengkap dengan bukti.</p>
         </div>
-        <a href="{{ route('orders.index') }}" class="btn btn-primary"><i data-lucide="receipt"></i> Ke Transaksi</a>
+
+        <a href="{{ route('orders.index') }}" class="btn btn-primary">
+            <i data-lucide="receipt-text"></i> Catat dari Transaksi
+        </a>
     </div>
 
     @if (session('success'))
         <div class="tp-alert">{{ session('success') }}</div>
     @endif
 
-    <div class="tp-box">
-        <form method="GET" style="margin-bottom:14px;display:flex;gap:8px">
-            <input type="text" name="q" value="{{ $q }}" placeholder="Cari dinas / PPTK / referensi">
-            <button class="btn btn-light" type="submit">Cari</button>
-        </form>
+    {{-- RINGKASAN --}}
+    <div class="tw-hero">
+        <div class="tw-stat a">
+            <small>Total Disetor Instansi</small>
+            <strong>{{ $rp($total) }}</strong>
+            <span>Langsung ke RKUD, tidak melalui kas cafe</span>
+        </div>
+        <div class="tw-stat b">
+            <small>Jumlah Catatan</small>
+            <strong>{{ number_format($count, 0, ',', '.') }}</strong>
+            <span>Transaksi dengan pajak dipungut instansi</span>
+        </div>
+        <div class="tw-stat c">
+            <small>Diterima Cafe</small>
+            <strong>{{ $rp($billTotal - $total) }}</strong>
+            <span>Dari total bill {{ $rp($billTotal) }}</span>
+        </div>
+    </div>
 
-        <p><strong>Total tercatat: Rp {{ number_format($total, 0, ',', '.') }}</strong></p>
+    <div class="tw-note">
+        <i data-lucide="shield-check"></i>
+        <div>
+            Bill pada transaksi <b>tidak berubah</b>. Nilai di sini dikurangkan pada dashboard dan laporan
+            sehingga yang tampil adalah uang yang benar-benar diterima cafe. Simpan bukti setor ke RKUD /
+            berita acara PPTK sebagai dokumen pendukung pemeriksaan.
+        </div>
+    </div>
 
-        <div style="overflow-x:auto">
-        <table class="tp-table" style="width:100%">
-            <thead>
-                <tr>
-                    <th>Tgl Setor</th><th>Order</th><th>Dinas</th><th>PPTK</th>
-                    <th style="text-align:right">Pajak</th><th>Referensi</th><th>Bukti</th><th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($items as $it)
-                    <tr>
-                        <td>{{ $it->deposit_date->format('d M Y') }}</td>
-                        <td>INV{{ str_pad($it->order_id, 6, '0', STR_PAD_LEFT) }}<br>
-                            <small>{{ $it->order ? \Carbon\Carbon::parse($it->order->transaction_time)->format('d M Y') : '-' }}</small></td>
-                        <td>{{ $it->agency_name }}</td>
-                        <td>{{ $it->pptk_name }}</td>
-                        <td style="text-align:right">Rp {{ number_format($it->amount, 0, ',', '.') }}</td>
-                        <td>{{ $it->reference ?: '-' }}</td>
-                        <td><a href="{{ $it->proof_url }}" target="_blank">Lihat</a></td>
-                        <td style="white-space:nowrap">
-                            <a href="{{ route('tax-withholdings.edit', $it) }}">Ubah</a>
-                            <form method="POST" action="{{ route('tax-withholdings.destroy', $it) }}" style="display:inline"
-                                onsubmit="return confirm('Hapus catatan ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" style="background:none;border:0;color:#b42318;cursor:pointer">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="8" style="text-align:center;padding:24px">Belum ada catatan.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <div class="tw-panel">
+        <div class="tw-bar">
+            <div>
+                <h3>Daftar Catatan</h3>
+                <p>Diurutkan dari tanggal setor terbaru.</p>
+            </div>
+
+            <form method="GET" class="tw-search">
+                <i data-lucide="search"></i>
+                <input type="text" name="q" value="{{ $q }}" placeholder="Cari dinas, PPTK, atau referensi…">
+            </form>
         </div>
 
-        <div style="margin-top:14px">{{ $items->links() }}</div>
+        <div class="tw-scroll">
+            <table class="tw-table">
+                <thead>
+                    <tr>
+                        <th>Dinas / Instansi</th>
+                        <th>Transaksi</th>
+                        <th>Tgl Setor</th>
+                        <th class="num">Pajak Disetor</th>
+                        <th>Referensi</th>
+                        <th>Bukti</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($items as $it)
+                        <tr>
+                            <td>
+                                <div class="tw-agency">
+                                    <span class="tw-avatar">{{ strtoupper(mb_substr($it->agency_name, 0, 1)) }}</span>
+                                    <div>
+                                        <b>{{ $it->agency_name }}</b>
+                                        <small>PPTK: {{ $it->pptk_name }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="tw-chip">INV{{ str_pad($it->order_id, 6, '0', STR_PAD_LEFT) }}</span>
+                                <span class="tw-sub">
+                                    {{ $it->order ? \Carbon\Carbon::parse($it->order->transaction_time)->format('d M Y') : '-' }}
+                                </span>
+                            </td>
+                            <td>{{ $it->deposit_date->format('d M Y') }}</td>
+                            <td class="num">
+                                <span class="tw-amount">{{ $rp($it->amount) }}</span>
+                                @if ($it->order)
+                                    <span class="tw-amount-sub">Diterima {{ $rp($it->order->total - $it->amount) }}</span>
+                                @endif
+                            </td>
+                            <td>{{ $it->reference ?: '—' }}</td>
+                            <td>
+                                <a href="{{ $it->proof_url }}" target="_blank" class="tw-proof" title="Lihat bukti">
+                                    <img src="{{ $it->proof_url }}" alt="Bukti setor" loading="lazy">
+                                </a>
+                            </td>
+                            <td>
+                                <div class="tw-actions">
+                                    <a href="{{ route('tax-withholdings.edit', $it) }}" class="tw-act" title="Ubah">
+                                        <i data-lucide="pencil"></i>
+                                    </a>
+                                    <form method="POST" action="{{ route('tax-withholdings.destroy', $it) }}"
+                                        onsubmit="return confirm('Hapus catatan ini? Pendapatan dashboard akan kembali sesuai bill.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="tw-act danger" title="Hapus">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">
+                                <div class="tw-empty">
+                                    <div class="ic"><i data-lucide="file-check"></i></div>
+                                    <h4>Belum ada catatan</h4>
+                                    <p>Buka daftar Transaksi, lalu klik ikon file-check pada order dinas yang pajaknya disetor langsung.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($items->hasPages())
+            <div class="tw-foot">{{ $items->links() }}</div>
+        @endif
     </div>
 @endsection
