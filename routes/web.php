@@ -10,6 +10,7 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberPortalController;
 use App\Http\Controllers\MemberRegisterController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderInsertController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TaxPaymentController;
@@ -116,6 +117,13 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/orders/summary', [OrderController::class, 'summary'])
             ->name('orders.summary');
+
+        // SISIPKAN TRANSAKSI (input susulan; 'insert' harus sebelum {id})
+        Route::get('/orders/insert', [OrderInsertController::class, 'create'])
+            ->name('orders.insert.create');
+
+        Route::post('/orders/insert', [OrderInsertController::class, 'store'])
+            ->name('orders.insert.store');
 
         Route::get('/orders/{id}', [OrderController::class, 'show'])
             ->whereNumber('id')

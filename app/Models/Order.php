@@ -122,4 +122,10 @@ class Order extends Model
     {
         return $this->hasOne(TaxWithholding::class);
     }
+
+    /** Jejak audit jika order ini disisipkan belakangan lewat admin. */
+    public function insertion(): HasOne
+    {
+        return $this->hasOne(OrderInsertion::class);
+    }
 }

@@ -27,7 +27,7 @@
                 Stok produk lama akan dikembalikan, stok produk baru akan dipotong.
                 Kalau order ini sebelumnya memberi stamp ke member, stamp itu akan
                 ditarik dulu lalu dievaluasi ulang dari awal berdasarkan data yang
-                baru (minimal Rp 22.000 &amp; belum dapat stamp di hari yang sama).
+                baru (maksimal 1 stamp per tanggal transaksi, tanpa minimal belanja).
             </p>
         </div>
 

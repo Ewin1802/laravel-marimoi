@@ -23,7 +23,10 @@ class OrderController extends Controller
      * Disamakan persis dengan Api\OrderController /
      * Api\MemberStampController.
      */
-    private const MINIMUM_ORDER_FOR_STAMP = 50000;
+    // Tidak ada batas nilai belanja: transaksi bernilai berapa pun dapat stamp
+    // (asal total > 0). Aturan yang berlaku: 1 stamp per TANGGAL transaksi.
+    // Mau memberlakukan minimal belanja lagi? Ubah angka di bawah ini.
+    private const MINIMUM_ORDER_FOR_STAMP = 1;
 
     /*
     |--------------------------------------------------------------------------
@@ -178,7 +181,8 @@ class OrderController extends Controller
         */
 
         $orders = (clone $query)
-            ->with('withholding:id,order_id,amount')
+            ->with(['withholding:id,order_id,amount', 'insertion:id,order_id'])
+            ->orderByDesc('transaction_time')
             ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
@@ -655,7 +659,7 @@ class OrderController extends Controller
     |    dari nol apakah order hasil edit ini berhak dapat stamp
     |    baru — pakai aturan yang SAMA PERSIS dengan
     |    Api\OrderController@saveOrder: 1 kunjungan/hari + minimal
-    |    Rp 22.000)
+    |    tanpa minimal nilai belanja)
     |
     */
 
@@ -830,7 +834,7 @@ class OrderController extends Controller
                 // ============================================================
                 //
                 // Aturan disamakan PERSIS dengan Api\OrderController@saveOrder:
-                // minimal Rp 22.000 + belum dapat stamp di hari yang sama.
+                // 1 stamp per tanggal transaksi, tanpa minimal nilai belanja.
                 //
                 // ============================================================
 

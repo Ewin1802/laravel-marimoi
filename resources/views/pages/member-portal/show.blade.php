@@ -438,7 +438,7 @@
 
                     <div class="stamp-note">
                         <i class="fa-solid fa-circle-info"></i>
-                        <span>Stamp diberikan untuk transaksi dengan minimal belanja <strong>Rp50.000</strong>.</span>
+                        <span>Dapatkan <strong>1 stamp setiap hari</strong> kamu berbelanja &mdash; berapa pun nilai belanjanya.</span>
                     </div>
 
                     @if ($mysteryReady)

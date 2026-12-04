@@ -236,8 +236,8 @@
                 <i class="fa-solid fa-stamp"></i>
                 <div>
                     <b>Syarat dapat stamp</b>
-                    <span>Stamp diberikan untuk transaksi dengan minimal belanja
-                        <strong>Rp50.000</strong>.</span>
+                    <span>Dapatkan <strong>1 stamp setiap hari</strong> kamu berbelanja,
+                        berapa pun nilai belanjanya.</span>
                 </div>
             </div>
 

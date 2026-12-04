@@ -32,6 +32,13 @@
 
             </div>
 
+            <a href="{{ route('orders.insert.create') }}" class="btn-primary"
+                style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;"
+                title="Input transaksi susulan (kasir lupa menginput)">
+                <i data-lucide="plus-circle"></i>
+                <span>Sisipkan Transaksi</span>
+            </a>
+
 
 
         </div>
@@ -510,6 +517,12 @@
                                         {{ $order->customer_name ?: 'Umum' }}
 
                                     </span>
+
+                                    @if ($order->insertion)
+                                        <small style="display:block;color:#A9714F;font-size:11px;font-weight:600;">
+                                            Disisipkan (susulan)
+                                        </small>
+                                    @endif
 
                                 </td>
 

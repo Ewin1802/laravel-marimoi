@@ -19,12 +19,13 @@ class OrderController extends Controller
      * SYARAT MINIMAL BELANJA UNTUK DAPAT STAMP
      * ============================================================
      *
-     * Selain aturan "1 kunjungan/hari = maksimal 1 stamp", member
-     * juga cuma dapat stamp kalau nilai transaksinya (order->total)
-     * MINIMAL Rp 22.000. Di bawah itu, order tetap tersimpan normal
-     * — cuma gak dapat stamp.
+     * Aturan "1 kunjungan/hari = maksimal 1 stamp". Tidak ada batas
+     * minimal nilai belanja (selama total order > 0).
      */
-    private const MINIMUM_ORDER_FOR_STAMP = 50000;
+    // Tidak ada batas nilai belanja: transaksi bernilai berapa pun dapat stamp
+    // (asal total > 0). Aturan yang berlaku: 1 stamp per TANGGAL transaksi.
+    // Mau memberlakukan minimal belanja lagi? Ubah angka di bawah ini.
+    private const MINIMUM_ORDER_FOR_STAMP = 1;
 
     private function getMemberStampData(
         ?string $memberCode
@@ -477,10 +478,7 @@ class OrderController extends Controller
                 //    Belanja berapa kali pun dalam hari yang sama
                 //    tetap cuma dapat 1 stamp.
                 //
-                // 2. NILAI ORDER MINIMAL Rp 22.000.
-                //    Order di bawah itu TIDAK dapat stamp sama
-                //    sekali, terlepas dari sudah/belum dapat stamp
-                //    hari ini.
+                // 2. TIDAK ADA MINIMAL NILAI BELANJA (total order > 0).
                 //
                 // ====================================================
 
